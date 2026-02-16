@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>EquityOne Cloud | Plataforma de Inversión</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+    <div id="authScreen" class="auth-container">
+        <div class="auth-card">
+            <div class="auth-header">
+                <i class="ph-duotone ph-bank icon-logo"></i>
+                <h1>EquityOne</h1>
+                <p>Plataforma de Capital Privado</p>
+            </div>
+            
+            <div id="formLogin">
+                <div class="input-group">
+                    <i class="ph-bold ph-user"></i>
+                    <input type="text" id="loginUser" placeholder="Usuario">
+                </div>
+                <div class="input-group">
+                    <i class="ph-bold ph-lock"></i>
+                    <input type="password" id="loginPass" placeholder="Contraseña">
+                </div>
+                <button class="btn-primary full" onclick="login()">INICIAR SESIÓN</button>
+                <div class="auth-footer">
+                    ¿Eres nuevo? <a href="#" onclick="toggleAuth('register')">Crear cuenta</a>
+                </div>
+            </div>
+
+            <div id="formRegister" class="hidden">
+                <div class="input-group">
+                    <i class="ph-bold ph-user-plus"></i>
+                    <input type="text" id="regUser" placeholder="Nombre de Usuario (Ej. Denis)">
+                </div>
+                <div class="input-group">
+                    <i class="ph-bold ph-lock"></i>
+                    <input type="password" id="regPass" placeholder="Crear Contraseña">
+                </div>
+                <button class="btn-sec full" onclick="register()">REGISTRARME</button>
+                <div class="auth-footer">
+                    ¿Ya tienes cuenta? <a href="#" onclick="toggleAuth('login')">Ingresar</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="appContainer" class="app-wrapper hidden">
+        
+        <header class="main-header">
+            <div class="brand-area">
+                <i class="ph-fill ph-bank"></i> 
+                <span id="headerTitle">EquityOne</span>
+                <span id="roleBadge" class="badge">USER</span>
+            </div>
+            <button class="btn-icon" onclick="logout()"><i class="ph-bold ph-sign-out"></i></button>
+        </header>
+
+        <main id="adminDashboard" class="dashboard hidden">
+            <section class="admin-hud">
+                <div class="hud-item">
+                    <small>VALOR CUOTA (NAV)</small>
+                    <div class="big-number" id="admNavDisplay">$0.00</div>
+                </div>
+                <div class="hud-item right">
+                    <small>CAPITAL GESTIONADO</small>
+                    <div class="med-number" id="admAumDisplay">$0.00</div>
+                </div>
+            </section>
+
+            <section class="requests-section">
+                <div class="section-title">
+                    Solicitudes Pendientes <span id="reqCount" class="badge-count">0</span>
+                </div>
+                <div id="requestsList" class="req-list">
+                    <div class="empty-msg">No hay solicitudes pendientes.</div>
+                </div>
+            </section>
+
+            <div class="admin-grid">
+                <div class="card-tool" onclick="openModal('modalValuation')">
+                    <i class="ph-duotone ph-chart-line-up"></i>
+                    <span>Valoración</span>
+                </div>
+                <div class="card-tool" onclick="openModal('modalPortfolio')">
+                    <i class="ph-duotone ph-briefcase"></i>
+                    <span>Portafolio</span>
+                </div>
+                <div class="card-tool" onclick="openModal('modalUsers')">
+                    <i class="ph-duotone ph-users"></i>
+                    <span>Usuarios</span>
+                </div>
+                <div class="card-tool" onclick="openModal('modalConfig')">
+                    <i class="ph-duotone ph-gear"></i>
+                    <span>Ajustes</span>
+                </div>
+            </div>
+        </main>
+
+        <main id="userDashboard" class="dashboard hidden">
+            
+            <section class="user-card">
+                <div class="uc-header">
+                    <span>Mi Portafolio</span>
+                    <span id="userShareCount">0.0000 Acciones</span>
+                </div>
+                <div class="uc-balance" id="userBalanceDisplay">$0.00</div>
+                <div class="uc-nav">Precio Actual: <span id="userNavDisplay">$0.00</span></div>
+            </section>
+
+            <div class="action-buttons">
+                <button class="btn-action buy" onclick="openUserRequest('buy')">
+                    <i class="ph-bold ph-plus-circle"></i> Depositar (Comprar)
+                </button>
+                <button class="btn-action sell" onclick="openUserRequest('sell')">
+                    <i class="ph-bold ph-minus-circle"></i> Retirar (Vender)
+                </button>
+            </div>
+
+            <div class="section-title mt-20">Mis Movimientos</div>
+            <div id="userHistoryList" class="history-list">
+                </div>
+        </main>
+
+    </div>
+
+    <dialog id="modalValuation" class="modal">
+        <div class="modal-content">
+            <h3>Valoración de Activos</h3>
+            <p>Actualiza el valor real para recalcular el NAV.</p>
+            <label>Efectivo Real en Banco</label>
+            <input type="number" id="admCash" placeholder="0.00">
+            <label>Valor de Inversiones (Manual)</label>
+            <input type="number" id="admInv" placeholder="0.00">
+            <div class="modal-actions">
+                <button class="btn-sec" onclick="closeModal('modalValuation')">Cancelar</button>
+                <button class="btn-prim" onclick="updateValuation()">Actualizar NAV</button>
+            </div>
+        </div>
+    </dialog>
+
+    <dialog id="modalConfig" class="modal">
+        <div class="modal-content">
+            <h3>Configuración Inicial</h3>
+            <label>Precio Base ($)</label>
+            <input type="number" id="confPrice" placeholder="100">
+            <div class="modal-actions">
+                <button class="btn-sec" onclick="closeModal('modalConfig')">Cerrar</button>
+                <button class="btn-prim" onclick="saveConfig()">Guardar</button>
+            </div>
+        </div>
+    </dialog>
+
+    <dialog id="modalUserReq" class="modal">
+        <div class="modal-content">
+            <h3 id="reqTitle">Solicitud</h3>
+            <p id="reqDesc">Ingrese el monto.</p>
+            <input type="number" id="reqAmount" placeholder="Monto ($)">
+            <p class="tiny-text">Esta solicitud será enviada al administrador para su aprobación.</p>
+            <div class="modal-actions">
+                <button class="btn-sec" onclick="closeModal('modalUserReq')">Cancelar</button>
+                <button class="btn-prim" onclick="submitRequest()">Enviar Solicitud</button>
+            </div>
+        </div>
+    </dialog>
+
+    <script type="module" src="script.js"></script>
+</body>
+</html>
